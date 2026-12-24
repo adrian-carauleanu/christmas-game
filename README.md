@@ -1,13 +1,16 @@
 # Holly's Snowy Adventure
 
 A Christmas-themed side-scrolling platform game made with Python's built-in
-Tkinter graphics library. No extra packages are required to play the Windows
+Tkinter graphics library. No extra packages are required to play the desktop
 version. A separate Kivy frontend supports Android touch controls.
 
 ## Play
 
-On Windows, double-click `HollySnowyAdventure.exe` to play without installing
-Python. Alternatively, run the source with Python 3:
+On Windows, double-click `HollySnowyAdventure.exe` to play without installing Python.
+
+On Linux, run `dist/HollySnowyAdventure` after building it as described below.
+
+Alternatively, run the source with Python 3:
 
 ```text
 python game.py
@@ -24,6 +27,25 @@ Resize or maximize the window, or press **F11** to toggle full screen. Press
 
 Tkinter is included with most Python installations. On systems where it is
 packaged separately, install the operating system's Tkinter package.
+
+## Build the desktop game
+
+On Linux, install Python 3, Tkinter, and the Python virtual environment package
+using your distribution's package manager. For example, on Ubuntu:
+
+```text
+sudo apt install python3-tk python3-venv
+```
+
+Run `./build.sh` from the project folder. On its first run, the script creates
+a local `.game-build-venv` environment and installs the free PyInstaller
+package; this requires an internet connection. It saves the rebuilt executable
+as `dist/HollySnowyAdventure` and creates
+`dist/HollySnowyAdventure.desktop` as a launcher with the game icon. Open the
+`.desktop` launcher to start the game with its icon; the executable itself
+still appears with a generic icon because Linux does not embed icons in ELF
+executables. If your file manager asks, allow launching the `.desktop` file.
+Keep `game.py`, `world.py`, `icon.ico`, and `icon.png` next to the script.
 
 ## Rebuild the Windows executable
 

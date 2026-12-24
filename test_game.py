@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from game import Box, FLOOR, PLAYER_H, Game, World
 
@@ -79,6 +79,20 @@ class DisplayTests(unittest.TestCase):
         self.game.root.attributes.assert_called_with("-fullscreen", False)
         self.game.key_down(SimpleNamespace(keysym="Escape"))
         self.game.root.attributes.assert_called_with("-fullscreen", False)
+
+    def test_non_windows_window_uses_png_icon(self):
+        root = MagicMock()
+        with (
+            patch("game.sys.platform", "linux"),
+            patch("game.tk.Canvas"),
+            patch("game.tk.PhotoImage") as photo_image,
+            patch.object(Game, "loop"),
+        ):
+            game = Game(root)
+
+        self.assertTrue(photo_image.call_args.kwargs["file"].endswith("icon.png"))
+        root.iconphoto.assert_called_once_with(True, photo_image.return_value)
+        self.assertIs(game.window_icon, photo_image.return_value)
 
 
 if __name__ == "__main__":

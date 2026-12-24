@@ -16,6 +16,11 @@ class Game:
         root.title("Holly's Snowy Adventure")
         if sys.platform == "win32":
             root.iconbitmap(str(Path(__file__).resolve().with_name("icon.ico")))
+        else:
+            self.window_icon = tk.PhotoImage(
+                file=str(Path(__file__).resolve().with_name("icon.png"))
+            )
+            root.iconphoto(True, self.window_icon)
         self.canvas = tk.Canvas(root, width=WIDTH, height=HEIGHT, highlightthickness=0, bg="#172943")
         self.canvas.pack(fill="both", expand=True)
         self.world = World()
