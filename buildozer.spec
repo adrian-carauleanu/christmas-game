@@ -6,7 +6,8 @@ source.dir = .
 source.include_exts = py,png
 source.exclude_dirs = .game-build-venv,build,dist,bin,.buildozer,__pycache__
 source.exclude_patterns = game.py,test_game.py,test_android_game.py
-version = 1.0.0
+version.regex = __version__ = ['"]([^'"]+)['"]
+version.filename = %(source.dir)s/version.py
 requirements = python3,kivy==2.3.1
 orientation = landscape
 fullscreen = 1

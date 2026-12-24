@@ -15,7 +15,8 @@ from kivy.graphics import (
 from kivy.uix.widget import Widget
 from kivy.utils import get_color_from_hex
 
-from world import FLOOR, FPS, HEIGHT, WIDTH, WORLD_WIDTH, World
+from world import FLOOR, FPS, HEIGHT, LEVELS, WIDTH, WORLD_WIDTH, World
+from version import __version__
 
 
 @lru_cache(maxsize=128)
@@ -170,12 +171,122 @@ class GameView(Widget):
             self.polygon([(x, y - 42 * scale), (x - span, y + 9 * scale),
                           (x + span, y + 9 * scale)], "#306e65" if i == 1 else "#265d59")
 
+    def draw_scene(self, scene, camera):
+        if scene in ("aurora", "aurora_summit"):
+            colors = ("#39c9a0", "#6588e8", "#b25ec4") if scene == "aurora" else (
+                "#43e0b0", "#6b83f0", "#d365b4"
+            )
+            for offset, fill in zip((0, 1, 2), colors):
+                y = 90 + offset * 40
+                self.polygon([(35, y + 22), (190, y - 18), (360, y + 10),
+                              (535, y - 26), (720, y + 4), (930, y - 20),
+                              (970, y - 1), (720, y + 28), (535, y - 2),
+                              (360, y + 35), (190, y + 8), (35, y + 43)], fill)
+            if scene == "aurora_summit":
+                for x, y in ((65, 82), (170, 190), (290, 72), (405, 145),
+                             (555, 65), (680, 175), (810, 90), (930, 185)):
+                    self.oval(x, y, 4, 4, "#fff1c2")
+        elif scene == "ice_caves":
+            for x, width, length in (
+                (35, 55, 170), (145, 75, 235), (285, 48, 135),
+                (430, 80, 210), (590, 52, 175), (730, 76, 230),
+                (900, 65, 160),
+            ):
+                self.polygon([(x, 0), (x + width, 0), (x + width / 2, length)], "#b9edf0")
+        elif scene in ("candy_village", "gingerbread_town", "north_pole"):
+            wall = "#e8c68b" if scene == "gingerbread_town" else "#e5d8c8"
+            roof = "#d75455" if scene != "gingerbread_town" else "#8d493f"
+            for offset in range(-1, 5):
+                for house_x, width, height in (
+                    (80, 82, 60), (250, 105, 88), (470, 76, 54),
+                    (700, 112, 82), (900, 78, 64),
+                ):
+                    x = house_x + offset * 1000 - camera * 0.48
+                    if x + width < -20 or x > WIDTH + 20:
+                        continue
+                    top = 410 - height
+                    self.rect(x, top + 20, width, height - 20, wall)
+                    self.polygon([(x - 9, top + 22), (x + width / 2, top - 8),
+                                  (x + width + 9, top + 22)], roof)
+                    for window_x in (x + 15, x + width - 31):
+                        self.rect(window_x, top + 34, 16, 16, "#ffe8a6")
+            if scene == "north_pole":
+                pole_x = WORLD_WIDTH - 180 - camera * 0.48
+                if -20 < pole_x < WIDTH + 20:
+                    self.rect(pole_x, 165, 11, 245, "#fff5df")
+                    for y in range(175, 390, 40):
+                        self.polygon([(pole_x, y), (pole_x + 11, y + 18),
+                                      (pole_x + 11, y + 34), (pole_x, y + 16)],
+                                     "#df635c")
+                    self.polygon([(pole_x + 11, 164), (pole_x + 62, 177),
+                                  (pole_x + 11, 190)], "#df635c")
+        elif scene == "frozen_lake":
+            for y, fill in ((350, "#b8edf0"), (377, "#d5fbfa"), (397, "#92d4e0")):
+                self.polygon([(0, y), (240, y - 14), (335, y - 7),
+                              (455, y + 4), (620, y - 5), (815, y + 2),
+                              (1000, y - 10), (1000, y + 8), (620, y + 13),
+                              (430, y + 12), (210, y + 4), (0, y + 14)], fill)
+        elif scene == "frosted_forest":
+            for x, size in ((20, 1.0), (160, .8), (290, 1.15), (460, .85),
+                            (620, 1.05), (790, .8), (930, 1.1)):
+                self.tree(x, 410, size)
+        elif scene == "starfall":
+            for x, y in ((65, 82), (170, 190), (290, 72), (405, 145),
+                         (555, 65), (680, 175), (810, 90), (930, 185)):
+                self.oval(x, y, 4, 4, "#fff1c2")
+
+    def draw_enemy(self, enemy, x, y):
+        if enemy.kind == "gingerbread":
+            self.oval(x + 9, y - 4, 18, 18, "#a8663f")
+            self.oval(x + 4, y + 10, 28, 24, "#a8663f")
+            self.rect(x, y + 17, 9, 4, "#f4d9a8")
+            self.rect(x + 27, y + 17, 9, 4, "#f4d9a8")
+            self.oval(x + 13, y + 3, 3, 3, "#fff3d4")
+            self.oval(x + 21, y + 3, 3, 3, "#fff3d4")
+            for button_y in (y + 17, y + 24, y + 30):
+                self.oval(x + 16, button_y, 4, 4, "#df635c")
+        elif enemy.kind == "penguin":
+            self.oval(x + 3, y + 1, 30, 33, "#263e4c")
+            self.oval(x + 10, y + 11, 17, 21, "#fff5df")
+            self.oval(x + 10, y + 8, 4, 4, "#fff5df")
+            self.oval(x + 23, y + 8, 4, 4, "#fff5df")
+            self.polygon([(x + 15, y + 14), (x + 25, y + 14),
+                          (x + 20, y + 19)], "#e99a5c")
+            self.rect(x + 8, y + 22, 20, 4, "#d75455")
+        elif enemy.kind == "reindeer":
+            self.oval(x + 3, y + 12, 30, 22, "#9b6749")
+            self.oval(x + 10, y + 1, 19, 20, "#b77c52")
+            self.polygon([(x + 13, y + 6), (x + 9, y - 5), (x + 5, y - 7),
+                          (x + 8, y - 1), (x + 13, y - 3)], "#604736")
+            self.polygon([(x + 26, y + 6), (x + 30, y - 5), (x + 34, y - 7),
+                          (x + 31, y - 1), (x + 26, y - 3)], "#604736")
+            self.oval(x + 17, y + 10, 5, 5, "#df635c")
+            self.oval(x + 15, y + 19, 9, 11, "#f3e7d0")
+        elif enemy.kind == "rabbit":
+            self.oval(x + 4, y + 11, 28, 23, "#e7ddd0")
+            self.oval(x + 10, y + 2, 18, 20, "#f3e7d0")
+            self.oval(x + 10, y - 16, 7, 22, "#f3e7d0")
+            self.oval(x + 20, y - 17, 7, 23, "#f3e7d0")
+            self.oval(x + 15, y + 10, 3, 3, "#263e4c")
+            self.oval(x + 24, y + 10, 3, 3, "#263e4c")
+            self.oval(x + 19, y + 15, 4, 4, "#df8190")
+        else:
+            self.oval(x + 2, y + 4, 32, 30, "#e8f4ec")
+            self.polygon([(x + 4, y + 9), (x + 18, y - 9),
+                          (x + 32, y + 9)], "#ca5759")
+            self.oval(x + 15, y - 12, 7, 7, "#fff5df")
+            self.oval(x + 10, y + 14, 4, 4, "#263e4c")
+            self.oval(x + 23, y + 14, 4, 4, "#263e4c")
+            self.polygon([(x + 17, y + 20), (x + 27, y + 22),
+                          (x + 17, y + 24)], "#e99a5c")
+
     def draw(self):
         self.canvas.clear()
         scale, offset_x, offset_y = self.viewport()
         if scale <= 0:
             return
         w = self.world
+        sky, moon, moon_shade, mountain, snowy_peak, ground = w.background
         camera = max(0, min(WORLD_WIDTH - WIDTH, w.player.x - 280))
         with self.canvas:
             Color(*color("#172943"))
@@ -187,16 +298,17 @@ class GameView(Widget):
             Translate(offset_x, offset_y)
             Scale(scale, scale, 1)
 
-            self.rect(0, 0, WIDTH, HEIGHT, "#1c3554")
-            self.oval(745, 55, 100, 100, "#ffeabb")
-            self.oval(775, 44, 80, 86, "#1c3554")
+            self.rect(0, 0, WIDTH, HEIGHT, sky)
+            self.oval(745, 55, 100, 100, moon)
+            self.oval(775, 44, 80, 86, moon_shade)
             shift = (camera * .18) % 260
             for x in range(-200, WIDTH + 400, 260):
                 self.polygon([(x - shift, 410), (x + 180 - shift, 180),
-                              (x + 350 - shift, 410)], "#304963")
+                              (x + 350 - shift, 410)], mountain)
                 self.polygon([(x + 115 - shift, 265), (x + 180 - shift, 180),
-                              (x + 245 - shift, 265)], "#829ba7")
-            self.rect(0, 410, WIDTH, 190, "#2c5360")
+                              (x + 245 - shift, 265)], snowy_peak)
+            self.draw_scene(w.scene, camera)
+            self.rect(0, 410, WIDTH, 190, ground)
             for x in range(-100, WORLD_WIDTH + 200, 150):
                 sx = x - camera * .48
                 if -100 < sx < WIDTH + 100:
@@ -221,15 +333,10 @@ class GameView(Widget):
             for enemy in w.enemies:
                 x = enemy.x - camera
                 if enemy.alive and -50 < x < WIDTH + 50:
-                    y = FLOOR - 34
-                    self.oval(x + 2, y + 4, 32, 30, "#e8f4ec")
-                    self.polygon([(x + 4, y + 9), (x + 18, y - 9),
-                                  (x + 32, y + 9)], "#ca5759")
-                    self.oval(x + 15, y - 12, 7, 7, "#fff5df")
-                    self.oval(x + 10, y + 14, 4, 4, "#263e4c")
-                    self.oval(x + 23, y + 14, 4, 4, "#263e4c")
-                    self.polygon([(x + 17, y + 20), (x + 27, y + 22),
-                                  (x + 17, y + 24)], "#e99a5c")
+                    self.draw_enemy(
+                        enemy, x + enemy.waddle_x,
+                        FLOOR - 34 + enemy.jump_y + enemy.waddle_y,
+                    )
             goal = WORLD_WIDTH - 75 - camera
             if -120 < goal < WIDTH + 100:
                 self.rect(goal - 4, 315, 8, FLOOR - 315, "#f3e7d0")
@@ -239,10 +346,11 @@ class GameView(Widget):
             if not w.invulnerable or w.invulnerable // 5 % 2 == 0:
                 self.draw_player(w.player.x - camera, w.player.y, w.facing)
 
-            self.rect(20, 18, 290, 60, "#182d42")
-            self.text(37, 37, "HOLLY'S SNOWY ADVENTURE", 14, "#fff3d4", True, "left")
-            self.text(37, 60, f"GIFTS {w.score}/{len(w.gifts)}    LIVES {w.lives}",
-                      14, "#ffd3b4", True, "left")
+            self.rect(20, 18, 290, 78, "#182d42")
+            self.text(37, 33, "HOLLY'S SNOWY ADVENTURE", 13, "#fff3d4", True, "left")
+            self.text(37, 55, f"LEVEL {w.level}/{len(LEVELS)}", 12, "#ffd3b4", True, "left")
+            self.text(37, 75, f"GIFTS {w.score}/{w.total_gifts}    LIVES {w.lives}",
+                      12, "#ffd3b4", True, "left")
             if w.state == "playing":
                 active = self.controls.values()
                 for x, width, name, label in ((20, 105, "left", "<"),
@@ -255,9 +363,9 @@ class GameView(Widget):
                 if w.state == "title":
                     title, detail = "HOLLY'S SNOWY ADVENTURE", "Collect presents and find your way home!"
                 elif w.state == "won":
-                    title, detail = "HOME FOR THE HOLIDAYS!", f"You collected {w.score} of {len(w.gifts)} presents."
+                    title, detail = "HOME FOR THE HOLIDAYS!", f"You collected {w.score} of {w.total_gifts} presents."
                 else:
-                    title, detail = "A LITTLE SNOWED UNDER", f"You collected {w.score} of {len(w.gifts)} presents."
+                    title, detail = "A LITTLE SNOWED UNDER", f"You collected {w.score} of {w.total_gifts} presents."
                 self.text(500, 217, title, 26, "#fff1ce", True)
                 self.text(500, 275, detail, 18, "#d2e7db")
                 self.text(500, 340, "TAP TO START" if w.state == "title" else "TAP TO PLAY AGAIN",
@@ -283,7 +391,7 @@ class GameView(Widget):
 
 
 class HollyApp(App):
-    title = "Holly's Snowy Adventure"
+    title = f"Holly's Snowy Adventure v{__version__}"
 
     def build(self):
         self.game = GameView()

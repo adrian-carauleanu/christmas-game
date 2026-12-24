@@ -4,6 +4,9 @@ A Christmas-themed side-scrolling platform game made with Python's built-in
 Tkinter graphics library. No extra packages are required to play the desktop
 version. A separate Kivy frontend supports Android touch controls.
 
+The current game version is **2.0**, managed in `version.py`. The Android
+package version is read from that file by Buildozer.
+
 ## Play
 
 On Windows, double-click `HollySnowyAdventure.exe` to play without installing Python.
@@ -18,9 +21,13 @@ python game.py
 
 Press **Enter** to start. Move with **Left/Right** or **A/D**, and jump with
 **Space**, **Up**, or **W**. Collect presents, jump on snowfolk, avoid the gaps,
-and reach the flag. You have three lives; presents are optional and remain
-collected after you lose a life. Press **Enter** to play again after winning or
-losing.
+and reach the flag. Finish all ten levels to complete the adventure; each new
+level adds tougher routes, more or faster enemies, and a new winter backdrop.
+Later levels introduce gingerbread folk, penguins, reindeer, and hopping
+rabbits alongside snowfolk; penguins waddle as they patrol. Your gift total
+accumulates across levels, and gifts remain collected after you lose a life.
+You have three lives. Press **Enter** to play again after winning or losing; a
+new game always starts at level one with a fresh gift total.
 
 Resize or maximize the window, or press **F11** to toggle full screen. Press
 **Esc** to leave full screen.
